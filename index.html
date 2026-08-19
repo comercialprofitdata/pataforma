@@ -3220,11 +3220,11 @@
         </div>
     </div>
 
-    <script src="app.js?v=2.5"></script>
+    <script src="app.js?v=2.6"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2.5').then(reg => {
+                navigator.serviceWorker.register('./sw.js?v=2.6').then(reg => {
                     reg.update();
                 }).catch(e => console.warn('SW:', e));
             });

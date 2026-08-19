@@ -46,12 +46,12 @@ const DB = {
 
         // 3. Equipe CatDog
         DB.set('usuarios', [
-            { id: 1, empresa_id: 1, filial_id: 101, nome: "Dra. Julia Silveira", perfil: "Admin", email: "julia@catdog.com.br", senha: "catdog123", crmv: "SP-34567", cargo: "Proprietária / Diretora Clínica", comissao_banho: 10, comissao_tosa: 25, comissao_acumulada: 450.00 },
-            { id: 2, empresa_id: 1, filial_id: 101, nome: "Dr. Thiago Ramos", perfil: "Veterinario", email: "thiago@catdog.com.br", senha: "123456", crmv: "SP-45678", cargo: "Médico Veterinário Lead", comissao_banho: 0, comissao_tosa: 0, comissao_acumulada: 980.00 },
-            { id: 3, empresa_id: 1, filial_id: 101, nome: "Amanda Souza", perfil: "Supervisor", email: "amanda@catdog.com.br", senha: "123456", cargo: "Supervisora de Banho & Tosa", comissao_banho: 15, comissao_tosa: 30, comissao_acumulada: 620.50 },
-            { id: 4, empresa_id: 1, filial_id: 101, nome: "Camila Rocha", perfil: "Recepcao", email: "camila@catdog.com.br", senha: "123456", cargo: "Atendente / Caixa", comissao_banho: 5, comissao_tosa: 5, comissao_acumulada: 120.00 },
-            { id: 5, empresa_id: 1, filial_id: 101, nome: "Bruno Lima", perfil: "Banhista", email: "bruno@catdog.com.br", senha: "123456", cargo: "Tosador Sênior", comissao_banho: 20, comissao_tosa: 25, comissao_acumulada: 540.00 },
-            { id: 6, empresa_id: 1, filial_id: 101, nome: "Lucas Entregador", perfil: "Entregador", email: "lucas@catdog.com.br", senha: "123456", cargo: "Motorista Táxi Dog SP", comissao_banho: 0, comissao_tosa: 0, comissao_acumulada: 280.00 }
+            { id: 1, empresa_id: 1, filial_id: 101, nome: "Dra. Julia Silveira", perfil: "Admin", email: "julia@catdog.com.br", senha: "1234", pin: "1234", crmv: "SP-34567", cargo: "Proprietária / Diretora Clínica", comissao_banho: 10, comissao_tosa: 25, comissao_acumulada: 450.00 },
+            { id: 2, empresa_id: 1, filial_id: 101, nome: "Dr. Thiago Ramos", perfil: "Veterinario", email: "thiago@catdog.com.br", senha: "1234", pin: "1234", crmv: "SP-45678", cargo: "Médico Veterinário Lead", comissao_banho: 0, comissao_tosa: 0, comissao_acumulada: 980.00 },
+            { id: 3, empresa_id: 1, filial_id: 101, nome: "Amanda Souza", perfil: "Supervisor", email: "amanda@catdog.com.br", senha: "1234", pin: "1234", cargo: "Supervisora de Banho & Tosa", comissao_banho: 15, comissao_tosa: 30, comissao_acumulada: 620.50 },
+            { id: 4, empresa_id: 1, filial_id: 101, nome: "Camila Rocha", perfil: "Recepcao", email: "camila@catdog.com.br", senha: "1234", pin: "1234", cargo: "Atendente / Caixa", comissao_banho: 5, comissao_tosa: 5, comissao_acumulada: 120.00 },
+            { id: 5, empresa_id: 1, filial_id: 101, nome: "Bruno Lima", perfil: "Banhista", email: "bruno@catdog.com.br", senha: "1234", pin: "1234", cargo: "Tosador Sênior", comissao_banho: 20, comissao_tosa: 25, comissao_acumulada: 540.00 },
+            { id: 6, empresa_id: 1, filial_id: 101, nome: "Lucas Entregador", perfil: "Entregador", email: "lucas@catdog.com.br", senha: "1234", pin: "1234", cargo: "Motorista Táxi Dog SP", comissao_banho: 0, comissao_tosa: 0, comissao_acumulada: 280.00 }
         ]);
 
         // 4. 20 Realistic Clients (Tutores SP) — com campos WhatsApp opt-in (LGPD)
@@ -264,9 +264,13 @@ const DB = {
     },
 
     init: () => {
-        if (!DB.get('empresas') || (DB.get('empresas') && DB.get('empresas')[0] && DB.get('empresas')[0].nome !== "CatDog Pet Center & Clínica Veterinária")) {
+        const SEED_VERSION = '2.6'; // ← Incrementar aqui para forçar reset de dados de demo
+        const storedVersion = localStorage.getItem('pataforma_seed_version');
+        if (!DB.get('empresas') || storedVersion !== SEED_VERSION) {
             DB.resetAndSeedCatDogData();
+            localStorage.setItem('pataforma_seed_version', SEED_VERSION);
         }
+
         // ✅ Auto-sync CatDog SP to DREasy on startup
         setTimeout(() => {
             if (typeof sincronizarDREasyFluxoCaixa === 'function') {
@@ -850,39 +854,7 @@ function contatoWhatsPortal() {
     window.open(`https://wa.me/${tel}?text=${encodeURIComponent('Olá! Gostaria de saber sobre o meu pet.')}`, '_blank');
 }
 
-function abrirAreaClientePortal(modo = 'cliente') {
-    openModal('modal-login-portal');
-    alternarModoPortal(modo);
-}
-
-
-function alternarModoPortal(modo) {
-    const tabCliente = document.getElementById('tab-portal-cliente');
-    const tabGestor = document.getElementById('tab-portal-gestor');
-    const formCliente = document.getElementById('form-portal-cliente');
-    const formGestor = document.getElementById('form-portal-gestor');
-    const modalTitle = document.getElementById('portal-modal-title');
-
-    if (modo === 'gestor') {
-        if (tabCliente) tabCliente.classList.remove('active');
-        if (tabGestor) tabGestor.classList.add('active');
-        if (formCliente) formCliente.style.display = 'none';
-        if (formGestor) formGestor.style.display = 'block';
-        if (modalTitle) {
-            modalTitle.innerText = "🏢 Portal de Gestão PataForma";
-            modalTitle.style.color = "#38bdf8";
-        }
-    } else {
-        if (tabGestor) tabGestor.classList.remove('active');
-        if (tabCliente) tabCliente.classList.add('active');
-        if (formGestor) formGestor.style.display = 'none';
-        if (formCliente) formCliente.style.display = 'block';
-        if (modalTitle) {
-            modalTitle.innerText = "🔐 Portal de Entrada — PataForma";
-            modalTitle.style.color = "#3b82f6";
-        }
-    }
-}
+// abrirAreaClientePortal e alternarModoPortal — definições completas abaixo (linhas ~1190)
 
 function abrirModalTrial14Dias(planoNome) {
     if (planoNome) {
@@ -1162,27 +1134,7 @@ function loginRapidoPerfil(perfil) {
 }
 
 
-function loginGestorDirectSubmit(e) {
-    e.preventDefault();
-    const user = document.getElementById('input-portal-gestor-user').value.trim();
-    const pass = document.getElementById('input-portal-gestor-pass').value.trim();
-
-    if (user === 'pataforma' && pass === 'abc@123') {
-        State.isMasterSuperAdmin = true;
-        document.getElementById('master-top-bar').style.display = 'flex';
-        document.getElementById('nav-master-saas').style.display = 'flex';
-        closeModal('modal-login-portal');
-        
-        exibirAppERP();
-        DB.logAudit(State.currentEmpresaId, 'Gestão PataForma', 'Autenticação Gestão', 'Acesso à gestão realizado via Portal');
-        State.showToast("🏢 Autenticado com sucesso na Gestão PataForma!", "success");
-        
-        renderEmpresasSelector();
-        switchTab('master-saas');
-    } else {
-        State.showToast("❌ Credenciais de Gestão incorretas!", "error");
-    }
-}
+// loginGestorDirectSubmit — definição correta abaixo (linha ~1349)
 
 let perfilDemoSelecionado = 'Admin';
 let sessaoEmModoDemo = false;
@@ -1296,7 +1248,7 @@ function loginPortalSubmit(e) {
     }
     
     // Procura usuário no banco de colaboradores
-    let usuarioEncontrado = (DB.colaboradores || []).find(c => 
+    let usuarioEncontrado = (DB.get('usuarios') || []).find(c => 
         (c.email && c.email.toLowerCase() === email) || 
         (c.nome && c.nome.toLowerCase().includes(email))
     );
@@ -1340,26 +1292,30 @@ function popularEmpresasMasterTopBar() {
     sel.innerHTML = empresas.map(e => `<option value="${e.id}">${e.nome}</option>`).join('');
 }
 
-function logoutMaster() {
-    const masterTopBar = document.getElementById('master-top-bar');
-    if (masterTopBar) masterTopBar.style.display = 'none';
-    voltarParaLandingPage();
-}
+// logoutMaster — definição completa abaixo (linha ~1657)
 
 function loginGestorDirectSubmit(e) {
     if (e) e.preventDefault();
-    const user = (document.getElementById('input-portal-gestor-user').value || '').trim();
-    const pass = (document.getElementById('input-portal-gestor-pass').value || '').trim();
+    const pass = (document.getElementById('input-portal-gestor-pass')?.value || '').trim();
     
-    // Senha Master oficial: 96726842 ou 96723842
+    // Senha Master oficial
     if (pass === '96726842' || pass === '96723842') {
+        State.isMasterSuperAdmin = true;
         closeModal('modal-login-portal');
         abrirPainelMasterGestor();
         exibirAppERP();
         applyRBAC('Admin');
+        renderEmpresasSelector();
+        switchTab('master-saas');
+        DB.logAudit(State.currentEmpresaId, 'Master', 'Login Master', 'Acesso Master autenticado com sucesso.');
+        State.showToast('👑 Bem-vindo, Super Admin! Gestão PataForma ativada.', 'success');
     } else {
-        alert('❌ Chave Mestra incorreta. Acesso não autorizado.');
+        State.showToast('❌ Chave Mestra incorreta. Acesso não autorizado.', 'error');
     }
+}
+
+function abrirModalNovaEmpresa() {
+    openModal('modal-empresa');
 }
 
 function abrirCadastroPetShopGestor() {
@@ -1767,6 +1723,12 @@ function applyRBAC(profileName) {
         if (navCrm) navCrm.style.display = 'flex';
         if (navWhatsApp) navWhatsApp.style.display = 'flex';
     }
+
+    // Botão 'Gestão' no header: visível apenas para Master Super Admin
+    const btnMasterLogin = document.getElementById('btn-master-login');
+    if (btnMasterLogin) {
+        btnMasterLogin.style.display = State.isMasterSuperAdmin ? 'inline-flex' : 'none';
+    }
 }
 
 function switchTab(tabId) {
@@ -1782,7 +1744,13 @@ function switchTab(tabId) {
     const mobileSelect = document.getElementById('select-mobile-tab');
     if (mobileSelect && tabId) mobileSelect.value = tabId;
 
-    if (tabId === 'kanban') renderKanban();
+    if (tabId === 'kanban') {
+        renderKanban();
+        // Título dinâmico baseado na empresa ativa
+        const emp = (DB.get('empresas') || []).find(e => e.id === State.currentEmpresaId);
+        const kanbanTitle = document.querySelector('#section-kanban .action-header h2');
+        if (kanbanTitle && emp) kanbanTitle.textContent = `Fluxo Operacional — ${emp.nome}`;
+    }
     if (tabId === 'prontuario') renderProntuariosTable();
     if (tabId === 'baias') renderBaiasGrid();
     if (tabId === 'caixa') renderCaixa();
