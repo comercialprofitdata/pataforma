@@ -1195,17 +1195,27 @@ function iniciarSessaoDemo() {
     closeModal('modal-login-portal');
     sessaoEmModoDemo = true;
     
-    trocarEmpresaAtiva('emp-1');
-    applyRBAC(perfilDemoSelecionado || 'Admin');
-    
-    const sandboxBanner = document.getElementById('sandbox-banner');
-    if (sandboxBanner) sandboxBanner.style.display = 'flex';
+    // ✅ Garante reset completo do estado Master antes de entrar em Demo
+    State.isMasterSuperAdmin = false;
+    State.currentUser = null;
     
     const masterTopBar = document.getElementById('master-top-bar');
     if (masterTopBar) masterTopBar.style.display = 'none';
     
+    const navMasterSaas = document.getElementById('nav-master-saas');
+    if (navMasterSaas) navMasterSaas.style.display = 'none';
+    
+    const sandboxBanner = document.getElementById('sandbox-banner');
+    if (sandboxBanner) sandboxBanner.style.display = 'flex';
+    
+    trocarEmpresaAtiva('1');
+    applyRBAC(perfilDemoSelecionado || 'Admin');
+    
     exibirAppERP();
+    // Força navegação para Kanban, removendo qualquer aba master que estivesse ativa
+    switchTab('kanban');
 }
+
 
 function togglePasswordVisibility(inputId, btnEl) {
     const input = document.getElementById(inputId);
