@@ -308,7 +308,7 @@ const DB = {
     },
 
     init: () => {
-        const SEED_VERSION = '2.7'; // ← Incrementar aqui para forçar reset de dados de demo
+        const SEED_VERSION = '2.8'; // ← Incrementar aqui para forçar reset de dados de demo
         const storedVersion = localStorage.getItem('pataforma_seed_version');
         if (!DB.get('empresas') || storedVersion !== SEED_VERSION) {
             DB.resetAndSeedCatDogData();
@@ -985,11 +985,64 @@ function solicitarTrial14DiasSubmit(e) {
 
     State.showToast(`🎉 Parabéns ${responsavel}! Seu teste de 14 dias para ${petshop} foi ativado!`, 'success');
 
+    // Abre WhatsApp automaticamente com mensagem de boas-vindas
     setTimeout(() => {
-        const msg = `Olá *${responsavel}*! Seu teste de 14 dias do *PataForma ERP* para o *${petshop}* (${plano}) foi ativado com sucesso!`;
-        window.open(`https://api.whatsapp.com/send?phone=5566996513050&text=${encodeURIComponent(msg)}`, '_blank');
+        const telPataforma = '5566996513050';
+        const msg = encodeURIComponent(`Olá *${responsavel}*! 🐾 Seu teste de 14 dias do *PataForma ERP* para o *${petshop}* (${plano}) foi ativado com sucesso! Nossa equipe vai entrar em contato para ajudar na configuração.`);
+        window.open(`https://api.whatsapp.com/send?phone=${telPataforma}&text=${msg}`, '_blank');
         if (btn) btn.disabled = false;
     }, 1200);
+
+    // Exibe modal de onboarding boas-vindas
+    setTimeout(() => abrirOnboardingWizard(petshop, responsavel), 2500);
+}
+
+// =====================================================================
+// ONBOARDING WIZARD (Boas-Vindas Pós-Trial & Primeiro Acesso)
+// =====================================================================
+
+function abrirOnboardingWizard(petshopNome, responsavelNome) {
+    const titleEl = document.getElementById('onboarding-welcome-title');
+    const petshopEl = document.getElementById('onboarding-petshop-highlight');
+    const msgEl = document.getElementById('onboarding-welcome-msg');
+
+    if (titleEl && responsavelNome) titleEl.innerText = `🐾 Bem-vindo(a), ${responsavelNome}!`;
+    if (petshopEl && petshopNome) petshopEl.innerText = petshopNome;
+    if (msgEl && responsavelNome) {
+        msgEl.innerText = `Seu período de teste de 14 dias do PataForma ERP para ${petshopNome || 'seu Pet Shop'} está ativo e pronto para uso!`;
+    }
+
+    avancarPassoOnboarding(1);
+    openModal('modal-onboarding-wizard');
+}
+
+function avancarPassoOnboarding(passo) {
+    [1, 2, 3].forEach(p => {
+        const stepDiv = document.getElementById(`onboarding-step-${p}`);
+        const pill = document.getElementById(`onb-step-pill-${p}`);
+        if (stepDiv) stepDiv.style.display = (p === passo) ? 'block' : 'none';
+        if (pill) {
+            if (p === passo) {
+                pill.className = 'onboarding-step-pill active';
+                pill.style.color = '#818cf8';
+                pill.style.fontWeight = '700';
+            } else if (p < passo) {
+                pill.className = 'onboarding-step-pill completed';
+                pill.style.color = '#34d399';
+            } else {
+                pill.className = 'onboarding-step-pill';
+                pill.style.color = 'var(--text-secondary)';
+                pill.style.fontWeight = '600';
+            }
+        }
+    });
+}
+
+function concluirOnboardingEIrPara(modulo) {
+    closeModal('modal-onboarding-wizard');
+    exibirAppERP();
+    switchTab(modulo || 'kanban');
+    State.showToast(`🚀 Bem-vindo ao PataForma ERP! Módulo ${modulo} aberto.`, 'success');
 }
 
 // =====================================================================
@@ -1678,10 +1731,18 @@ function trocarFilialAtiva(filialId) {
 function logoutFuncionario() {
     State.currentUser = null;
     State.currentProfile = 'Admin';
-    const sessionContainer = document.getElementById('user-session-container');
-    if (sessionContainer) {
-        sessionContainer.innerHTML = `<button class="btn-staff-login" onclick="abrirAreaClientePortal('cliente')">🔐 Entrar no Portal</button>`;
-    }
+    
+    // Reseta grid de PIN ao estado inicial
+    PINLoginState.usuarioSelecionado = null;
+    PINLoginState.pinDigitado = '';
+    const pinDisplay = document.getElementById('pin-display');
+    const pinGrid = document.getElementById('pin-avatar-grid');
+    const pinSection = document.getElementById('pin-teclado-section');
+    if (pinDisplay) pinDisplay.innerHTML = '';
+    if (pinGrid) pinGrid.style.display = 'grid';
+    if (pinSection) pinSection.style.display = 'none';
+    document.querySelectorAll('.avatar-card').forEach(c => c.classList.remove('selected'));
+    
     applyRBAC('Admin');
     voltarParaLandingPage();
     State.showToast("Sessão da equipe encerrada.", "info");
@@ -2097,17 +2158,45 @@ function renderKanban(skipSkeleton = false) {
         if (colContainer) colContainer.appendChild(card);
     });
 
-    // Drag-over highlight nas colunas
-    document.querySelectorAll('.kanban-column-cards').forEach(col => {
-        col.addEventListener('dragover', (e) => {
+    // Drag-over highlight nas colunas + Drop funcional e dinâmico
+    const COLUMN_STATUS_MAP = {
+        'agendado': 'Agendado',
+        'rota': 'Em Rota de Busca',
+        'aguardando': 'Aguardando Banho',
+        'banho': 'No Banho',
+        'tosa': 'Em Tosa',
+        'qc': 'Inspecao QC',
+        'pronto': 'Pronto',
+        'entregue': 'Entregue'
+    };
+
+    document.querySelectorAll('.kanban-column').forEach(colEl => {
+        const colCards = colEl.querySelector('.kanban-column-cards');
+        if (!colCards) return;
+
+        colEl.addEventListener('dragover', (e) => {
             e.preventDefault();
-            col.classList.add('drag-over');
+            e.dataTransfer.dropEffect = 'move';
+            colCards.classList.add('drag-over');
         });
-        col.addEventListener('dragleave', () => {
-            col.classList.remove('drag-over');
+
+        colEl.addEventListener('dragleave', (e) => {
+            if (!colEl.contains(e.relatedTarget)) {
+                colCards.classList.remove('drag-over');
+            }
         });
-        col.addEventListener('drop', () => {
-            col.classList.remove('drag-over');
+
+        colEl.addEventListener('drop', (e) => {
+            e.preventDefault();
+            colCards.classList.remove('drag-over');
+            const cardIdStr = e.dataTransfer.getData('text/plain');
+            if (!cardIdStr) return;
+            const cardId = parseInt(cardIdStr);
+            const colId = colEl.id.replace('col-', '');
+            const targetStatus = COLUMN_STATUS_MAP[colId];
+            if (targetStatus && cardId) {
+                handleStatusTransition(cardId, targetStatus);
+            }
         });
     });
 
@@ -3086,14 +3175,25 @@ function renderCurvaABC() {
 function renderAnalytics() {
     const movimentacoes = (DB.get('movimentacoes_caixa') || []).filter(m => m.empresa_id === State.currentEmpresaId);
     const usuarios = (DB.get('usuarios') || []).filter(u => u.empresa_id === State.currentEmpresaId);
+    const lotes = (DB.get('lotes_estoque') || []).filter(l => l.empresa_id === State.currentEmpresaId);
 
     const faturamentoBruto = movimentacoes.filter(m => m.tipo === 'ENTRADA').reduce((acc, curr) => acc + curr.valor, 0);
     const totalComissoes = usuarios.reduce((acc, curr) => acc + (curr.comissao_acumulada || 0), 0);
     const ticketMedio = movimentacoes.length > 0 ? (faturamentoBruto / movimentacoes.length) : 0;
 
-    if (document.getElementById('stat-faturamento')) document.getElementById('stat-faturamento').innerText = `R$ ${faturamentoBruto.toFixed(2)}`;
-    if (document.getElementById('stat-ticket')) document.getElementById('stat-ticket').innerText = `R$ ${ticketMedio.toFixed(2)}`;
-    if (document.getElementById('stat-comissoes')) document.getElementById('stat-comissoes').innerText = `R$ ${totalComissoes.toFixed(2)}`;
+    // FEFO: Contagem de lotes críticos (vencendo em até 15 dias)
+    const hoje = new Date();
+    const em15dias = new Date(hoje); em15dias.setDate(hoje.getDate() + 15);
+    const lotesCriticos = lotes.filter(l => {
+        if (!l.data_vencimento) return false;
+        const dt = new Date(l.data_vencimento);
+        return dt <= em15dias;
+    }).length;
+
+    if (document.getElementById('stat-faturamento')) document.getElementById('stat-faturamento').innerText = `R$ ${faturamentoBruto.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (document.getElementById('stat-ticket')) document.getElementById('stat-ticket').innerText = `R$ ${ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (document.getElementById('stat-comissoes')) document.getElementById('stat-comissoes').innerText = `R$ ${totalComissoes.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (document.getElementById('stat-criticos')) document.getElementById('stat-criticos').innerText = `${lotesCriticos} ${lotesCriticos === 1 ? 'lote' : 'lotes'}`;
 
     const tableBody = document.getElementById('table-receitas-body');
     if (tableBody) {
@@ -3110,32 +3210,57 @@ function renderAnalytics() {
         });
     }
 
-    // Render Canvas Chart for Analytics Vendas
+    // Render Canvas Chart for Analytics Vendas (14 Dias com visual executivo)
     const canvas = document.getElementById('canvas-analytics-vendas');
     if (canvas) {
         const ctx = canvas.getContext('2d');
         canvas.width = canvas.offsetWidth || 700;
-        canvas.height = 180;
+        canvas.height = 190;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         const days = 14;
-        const barW = (canvas.width - 40) / days;
-        const maxVal = Math.max(...movimentacoes.map(m => m.valor), 500);
+        const barW = (canvas.width - 60) / days;
+        const valoresMock = [380, 520, 490, 780, 650, 920, 1150, 840, 690, 810, 950, 1280, 1420, faturamentoBruto > 0 ? Math.min(faturamentoBruto / 2, 1600) : 980];
+        const maxVal = Math.max(...valoresMock, 1000);
+
+        // Linhas de grade sutis
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+        [0.25, 0.5, 0.75, 1].forEach(pct => {
+            const y = canvas.height - 30 - pct * (canvas.height - 50);
+            ctx.beginPath();
+            ctx.moveTo(30, y);
+            ctx.lineTo(canvas.width - 10, y);
+            ctx.stroke();
+        });
 
         for (let i = 0; i < days; i++) {
-            const val = Math.floor(Math.random() * 800) + 200;
-            const h = (val / maxVal) * (canvas.height - 40);
-            const x = 20 + i * barW;
-            const y = canvas.height - 25 - h;
+            const val = valoresMock[i] || 400;
+            const h = (val / maxVal) * (canvas.height - 55);
+            const x = 35 + i * barW;
+            const y = canvas.height - 30 - h;
 
-            const grad = ctx.createLinearGradient(0, y, 0, canvas.height - 25);
-            grad.addColorStop(0, '#c084fc');
-            grad.addColorStop(1, 'rgba(192,132,252,0.2)');
+            const isLast = (i === days - 1);
+            const grad = ctx.createLinearGradient(0, y, 0, canvas.height - 30);
+            if (isLast) {
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(1, 'rgba(56,189,248,0.25)');
+            } else {
+                grad.addColorStop(0, '#c084fc');
+                grad.addColorStop(1, 'rgba(192,132,252,0.2)');
+            }
 
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.roundRect(x + 4, y, barW - 8, h, [4, 4, 0, 0]);
+            ctx.roundRect(x + 3, y, barW - 6, h, [4, 4, 0, 0]);
             ctx.fill();
+
+            // Label do dia (D-13 até Hoje)
+            ctx.fillStyle = isLast ? '#38bdf8' : 'rgba(148,163,184,0.7)';
+            ctx.font = isLast ? 'bold 9px system-ui' : '9px system-ui';
+            ctx.textAlign = 'center';
+            const diaLabel = isLast ? 'Hoje' : `D${i - days + 1}`;
+            ctx.fillText(diaLabel, x + barW / 2, canvas.height - 12);
         }
     }
 }
