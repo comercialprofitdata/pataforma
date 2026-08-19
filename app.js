@@ -187,27 +187,71 @@ const DB = {
         // 15. Agendamentos Kanban Ativos no CatDog SP
         DB.set('agendamentos_kanban', [
             {
-                id: 1, empresa_id: 1, filial_id: 101, pet_id: 1, servico_id: 1, baia_id: 1, status: "Agendado", data_agendamento: "2026-08-04T10:00:00",
-                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false, latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
-                checklist: { rasqueamento: false, ouvidos: true, unhas: false, adereco: false, perfume: false }, boletim_zootie: null
+                id: 1, empresa_id: 1, filial_id: 101, pet_id: 1, servico_id: 1, baia_id: 1, cliente_id: 1,
+                status: "Agendado", data_agendamento: new Date().toISOString(),
+                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false,
+                latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
+                checklist: { rasqueamento: false, ouvidos: false, unhas: false, adereco: false, perfume: false },
+                boletim_zootie: null
             },
             {
-                id: 2, empresa_id: 1, filial_id: 101, pet_id: 2, servico_id: 2, baia_id: 3, status: "Em Rota de Busca", data_agendamento: "2026-08-04T11:00:00",
-                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false, latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
-                checklist: { rasqueamento: true, ouvidos: true, unhas: true, adereco: false, perfume: false }, boletim_zootie: null
+                id: 2, empresa_id: 1, filial_id: 101, pet_id: 2, servico_id: 2, baia_id: 3, cliente_id: 2,
+                status: "Em Rota de Busca", data_agendamento: new Date().toISOString(),
+                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false,
+                latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
+                checklist: { rasqueamento: true, ouvidos: true, unhas: true, adereco: false, perfume: false },
+                boletim_zootie: null
             },
             {
-                id: 3, empresa_id: 1, filial_id: 101, pet_id: 3, servico_id: 1, baia_id: 5, status: "No Banho", data_agendamento: "2026-08-04T11:30:00",
-                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false, latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
-                checklist: { rasqueamento: true, ouvidos: false, unhas: false, adereco: false, perfume: false }, boletim_zootie: null
+                id: 3, empresa_id: 1, filial_id: 101, pet_id: 3, servico_id: 1, baia_id: 5, cliente_id: 3,
+                status: "Aguardando Banho", data_agendamento: new Date().toISOString(),
+                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false,
+                latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
+                checklist: { rasqueamento: true, ouvidos: false, unhas: false, adereco: false, perfume: false },
+                boletim_zootie: null
             },
             {
-                id: 4, empresa_id: 1, filial_id: 101, pet_id: 5, servico_id: 2, baia_id: 2, status: "Pronto", data_agendamento: "2026-08-04T09:00:00",
-                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: true, latitude_entrega: "-23.6012", longitude_entrega: "-46.6621", foto_comprovante_url: null,
+                id: 4, empresa_id: 1, filial_id: 101, pet_id: 4, servico_id: 3, baia_id: 2, cliente_id: 4,
+                status: "No Banho", data_agendamento: new Date().toISOString(),
+                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false,
+                latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
+                checklist: { rasqueamento: true, ouvidos: true, unhas: false, adereco: false, perfume: false },
+                boletim_zootie: null
+            },
+            {
+                id: 5, empresa_id: 1, filial_id: 101, pet_id: 6, servico_id: 2, baia_id: 4, cliente_id: 6,
+                status: "Em Tosa", data_agendamento: new Date().toISOString(),
+                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false,
+                latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
+                checklist: { rasqueamento: true, ouvidos: true, unhas: true, adereco: false, perfume: false },
+                boletim_zootie: null
+            },
+            {
+                id: 6, empresa_id: 1, filial_id: 101, pet_id: 7, servico_id: 1, baia_id: 6, cliente_id: 7,
+                status: "Inspecao QC", data_agendamento: new Date().toISOString(),
+                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: false,
+                latitude_entrega: null, longitude_entrega: null, foto_comprovante_url: null,
+                checklist: { rasqueamento: true, ouvidos: true, unhas: true, adereco: true, perfume: false },
+                boletim_zootie: null
+            },
+            {
+                id: 7, empresa_id: 1, filial_id: 101, pet_id: 5, servico_id: 2, baia_id: 7, cliente_id: 5,
+                status: "Pronto", data_agendamento: new Date().toISOString(),
+                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: true,
+                latitude_entrega: "-23.6012", longitude_entrega: "-46.6621", foto_comprovante_url: null,
                 checklist: { rasqueamento: true, ouvidos: true, unhas: true, adereco: true, perfume: true },
                 boletim_zootie: { estrelas: "5", secador: "Sim, super tranquilo", unhas: "Concluído sem problemas", obs: "O Zeus ficou uma fofura! Tosa tesoura perfeita." }
+            },
+            {
+                id: 8, empresa_id: 1, filial_id: 101, pet_id: 8, servico_id: 1, baia_id: 8, cliente_id: 8,
+                status: "Entregue", data_agendamento: new Date().toISOString(),
+                possui_ectoparasitas: false, adicional_desembolo: 0, qc_aprovado: true,
+                latitude_entrega: "-23.5812", longitude_entrega: "-46.6821", foto_comprovante_url: null,
+                checklist: { rasqueamento: true, ouvidos: true, unhas: true, adereco: true, perfume: true },
+                boletim_zootie: { estrelas: "5", secador: "Tranquila durante todo o processo", unhas: "Corte realizado com sucesso", obs: "Luna foi uma gracinha! Pelagem deslumbrante." }
             }
         ]);
+
 
         // 16. Caixas & Movimentações Financeiras CatDog SP
         DB.set('movimentacoes_caixa', [
@@ -264,7 +308,7 @@ const DB = {
     },
 
     init: () => {
-        const SEED_VERSION = '2.6'; // ← Incrementar aqui para forçar reset de dados de demo
+        const SEED_VERSION = '2.7'; // ← Incrementar aqui para forçar reset de dados de demo
         const storedVersion = localStorage.getItem('pataforma_seed_version');
         if (!DB.get('empresas') || storedVersion !== SEED_VERSION) {
             DB.resetAndSeedCatDogData();
@@ -1195,24 +1239,32 @@ function iniciarSessaoDemo() {
     closeModal('modal-login-portal');
     sessaoEmModoDemo = true;
     
-    // ✅ Garante reset completo do estado Master antes de entrar em Demo
+    // Reset completo do estado Master
     State.isMasterSuperAdmin = false;
     State.currentUser = null;
+    State.currentEmpresaId = 1;
+    State.currentFilialId = 101;
     
+    // Esconde elementos de master
     const masterTopBar = document.getElementById('master-top-bar');
     if (masterTopBar) masterTopBar.style.display = 'none';
-    
     const navMasterSaas = document.getElementById('nav-master-saas');
     if (navMasterSaas) navMasterSaas.style.display = 'none';
     
+    // Mostra banner de demo
     const sandboxBanner = document.getElementById('sandbox-banner');
     if (sandboxBanner) sandboxBanner.style.display = 'flex';
     
-    trocarEmpresaAtiva('1');
+    // Aplica perfil de demo (esconde botão Gestão via applyRBAC)
     applyRBAC(perfilDemoSelecionado || 'Admin');
     
+    // Atualiza nome da empresa no header
+    const emp = (DB.get('empresas') || []).find(e => e.id === 1);
+    const companyHeader = document.getElementById('current-company-name');
+    if (companyHeader && emp) companyHeader.innerHTML = `🏢 ${emp.nome}`;
+    
+    renderFiliaisHeaderSelector();
     exibirAppERP();
-    // Força navegação para Kanban, removendo qualquer aba master que estivesse ativa
     switchTab('kanban');
 }
 
@@ -1340,8 +1392,23 @@ function exibirAppERP() {
 }
 
 function voltarParaLandingPage() {
+    // Reset de estado de sessão
+    sessaoEmModoDemo = false;
+    State.currentUser = null;
+    State.isMasterSuperAdmin = false;
+    
+    // Esconde elementos do ERP
     document.getElementById('app-erp-container').style.display = 'none';
     document.getElementById('public-landing-page').style.display = 'block';
+    
+    // Esconde faixas master e sandbox
+    const masterTopBar = document.getElementById('master-top-bar');
+    if (masterTopBar) masterTopBar.style.display = 'none';
+    const sandboxBanner = document.getElementById('sandbox-banner');
+    if (sandboxBanner) sandboxBanner.style.display = 'none';
+    const navMasterSaas = document.getElementById('nav-master-saas');
+    if (navMasterSaas) navMasterSaas.style.display = 'none';
+    
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
